@@ -1,10 +1,25 @@
 from datetime import datetime
 from pathlib import Path
+from typing import Annotated
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, Field
+from pydantic import AliasChoices, AwareDatetime, BaseModel, Field, computed_field
 
 from prince_archiver.definitions import Algorithm, EventType, System
+
+# Sensor pitch in um, before magnification. Mirrors pipeline_steps/optics.py.
+SENSOR_PIXEL_SIZE_UM = {
+    "Basler acA4112-20um": 3.45,
+    "Basler a2A4504-18umBAS": 2.74,
+    "Basler acA4112-30um": 3.45,
+    "Basler acA2040-90um": 5.5,
+}
+
+# ARETHA sends this as "objective"
+Magnification = Annotated[
+    float | None,
+    Field(validation_alias=AliasChoices("magnification", "objective")),
+]
 
 
 class CommonImagingEvent(BaseModel):
@@ -38,12 +53,13 @@ class Camera(BaseModel):
 class Stitching(BaseModel):
     last_focused_at: datetime | None
     grid_size: tuple[int, int]
+    magnification: Magnification = None
 
 
 class Video(BaseModel):
     duration: int
     location: tuple[float, float, float]
-    magnification: float | None = None
+    magnification: Magnification = None
     vid_type: str | None = None
     video_nr: int | None = None
 
@@ -53,6 +69,23 @@ class Metadata(BaseModel):
     camera: Camera
     stitching: Stitching | None = None
     video: Video | None = None
+
+    @computed_field  # type: ignore[misc]
+    @property
+    def sensor_pixel_size_um(self) -> float | None:
+        return SENSOR_PIXEL_SIZE_UM.get(self.camera.model.partition(" SN:")[0].strip())
+
+    @computed_field  # type: ignore[misc]
+    @property
+    def image_pixel_size_um(self) -> float | None:
+        """um/px of the recorded image; None (never a guess) if an input is missing."""
+        pitch = self.sensor_pixel_size_um
+        optics = self.video or self.stitching
+        magnification = optics and optics.magnification
+        binning = self.camera.binning.split("x")[0]
+        if not (pitch and magnification and binning.isdigit()):
+            return None
+        return pitch / magnification * int(binning)
 
 
 class SrcDirInfo(BaseModel):
