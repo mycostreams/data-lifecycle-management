@@ -5,7 +5,6 @@ x-env-variables: &env-variables
   AWS_ENDPOINT_URL: http://localhost.localstack.cloud:4566
   AWS_BUCKET_NAME: mycostreams-raw-data
   SRC_DIR: /data/input/
-  RABBITMQ_DSN: amqp://guest:guest@rabbitmq:5672
   REDIS_DSN: redis://redis:6379
   POSTGRES_DSN: postgresql+asyncpg://postgres:postgres@db:5432/postgres
 
@@ -82,8 +81,6 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
       s3:
         condition: service_healthy
     volumes:
@@ -105,16 +102,6 @@ services:
     networks:
       - prince-archiver-e2e
 
-  rabbitmq:
-    image: rabbitmq:3.13-management
-    healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 3
-    networks:
-      - prince-archiver-e2e
-
   redis:
     image: redis:7.2.4
     healthcheck:
@@ -126,7 +113,7 @@ services:
       - prince-archiver-e2e
 
   s3:
-    image: localstack/localstack:latest
+    image: localstack/localstack:4.14.0
     hostname: localhost.localstack.cloud
     ports:
       - 127.0.0.1:4567:4566

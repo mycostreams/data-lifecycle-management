@@ -16,17 +16,17 @@ All changes must go through a pull request
 
 ## Deployment models
 
-There are two distinct deployment models in this repo.
+There are three distinct deployment models in this repo.
 
 | Service | Model | Image source |
 |---------|-------|--------------|
 | prince-archiver | Image tag + `docker compose pull` | Docker Hub (CI-published on tag push) |
-| surf-archiver | Image tag + `docker compose pull` | Docker Hub (CI-published on tag push) |
+| surf-archiver CLI | wheel + `pipx install` | Local build (see [Updating the surf-archiver CLI](#updating-the-surf-archiver-cli)) |
 | export-ingester | `git pull` + container restart | Local build only — no registry |
 
 ---
 
-## Model A — prince-archiver & surf-archiver
+## Model A — prince-archiver
 
 ### Release a new version
 
@@ -35,9 +35,6 @@ Push a semver tag with the service prefix to trigger the GitHub Actions build:
 ```bash
 git tag prince-archiver/v1.2.3
 git push origin prince-archiver/v1.2.3
-# or
-git tag surf-archiver/v1.2.3
-git push origin surf-archiver/v1.2.3
 ```
 
 GitHub Actions builds the image and pushes it to Docker Hub automatically.
@@ -70,8 +67,8 @@ docker compose -f compose.yml -f compose.prod.yml up -d
 ## Updating the surf-archiver CLI
 
 The `surf-archiver-cli` is a separate Python package installed directly on the SURF Data
-Archive machine via [pipx](https://github.com/pypa/pipx). It is distinct from the
-`surf-archiver-remote` Docker image (the ARQ worker that SSHes into the archive machine).
+Archive machine via [pipx](https://github.com/pypa/pipx). `export-ingester` submits it there
+with `sbatch`; there is no Docker image.
 
 ### 1. Bump the version
 
@@ -179,9 +176,6 @@ docker compose -f compose.yml -f compose.prod.yml logs -f state-manager
 
 # export-ingester
 docker compose -f compose.yml logs -f export-ingester
-
-# surf-archiver
-docker compose -f compose.yml -f compose.prod.yml logs -f surf-archiver-remote
 ```
 
 ### In Grafana Cloud (Loki)

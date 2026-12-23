@@ -7,7 +7,6 @@ import redis.asyncio as redis
 
 from prince_archiver.adapters.s3 import file_system_factory
 from prince_archiver.adapters.streams import Consumer, Stream
-from prince_archiver.adapters.subscriber import ManagedSubscriber
 from prince_archiver.api import APIState
 from prince_archiver.service_layer.dto import (
     AddDataArchiveEntry,
@@ -30,7 +29,6 @@ from prince_archiver.service_layer.uow import UnitOfWork, get_session_maker
 
 from .consumers import (
     Ingester,
-    SubscriberMessageHandler,
     import_handler,
     upload_event_handler,
 )
@@ -45,7 +43,6 @@ class State(APIState):
     stop_event: asyncio.Event
     import_ingester: Ingester
     export_ingester: Ingester
-    subscriber: ManagedSubscriber
 
 
 def get_state(
@@ -97,9 +94,5 @@ def get_state(
                 upload_event_handler,
                 messagebus_factory=messagebus_factory,
             ),
-        ),
-        subscriber=ManagedSubscriber(
-            connection_url=settings.RABBITMQ_DSN,
-            message_handler=SubscriberMessageHandler(messagebus_factory),
         ),
     )

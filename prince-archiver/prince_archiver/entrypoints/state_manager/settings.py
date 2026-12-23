@@ -6,7 +6,6 @@ from prince_archiver.config import AWSSettings, CommonSettings
 
 class Settings(AWSSettings, CommonSettings):
     POSTGRES_DSN: PostgresDsn
-    RABBITMQ_DSN: str
 
     model_config = SettingsConfigDict(
         env_file=".env",

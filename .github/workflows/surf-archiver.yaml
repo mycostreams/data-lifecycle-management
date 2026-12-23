@@ -41,7 +41,7 @@ jobs:
   tests:
     name: Tests
     needs: static-analysis
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # ubuntu-latest (26.04) has no Python 3.9
     strategy:
       matrix:
         python-version: ["3.9", "3.12"]
@@ -52,10 +52,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-          cache: poetry
       - name: Install dependencies
         run: |
-          poetry env use ${{ matrix.python-version }}
+          python -m venv .venv  # poetry's virtualenv no longer creates 3.9 environments
           poetry install
       - name: Unit tests
         run: poetry run pytest tests/unit

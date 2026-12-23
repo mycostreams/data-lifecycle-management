@@ -1,7 +1,7 @@
 # The builder image, used to build the virtual environment
-FROM python:3.12-bullseye AS builder
+FROM python:3.12-bookworm AS builder
 
-ENV POETRY_VERSION=1.8.3 \
+ENV POETRY_VERSION=2.4.1 \
     POETRY_HOME=/opt/poetry \
     POETRY_VIRTUALENVS_IN_PROJECT=1 \
     POETRY_VIRTUALENVS_CREATE=1 \
@@ -14,14 +14,14 @@ RUN curl -sSL https://install.python-poetry.org | python3 -
 WORKDIR /app
 
 COPY pyproject.toml poetry.lock ./
-RUN poetry install --only main && rm -rf $POETRY_CACHE_DIR
+RUN poetry install --only main --no-root && rm -rf $POETRY_CACHE_DIR
 
 COPY ./prince_archiver /app/prince_archiver
 RUN poetry install --only-root
 
 
 # The runtime image, used to just run the code provided its virtual environment
-FROM python:3.12-slim-bullseye AS runtime
+FROM python:3.12-slim-bookworm AS runtime
 
 
 RUN apt-get update && \

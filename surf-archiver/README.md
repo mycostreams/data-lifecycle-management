@@ -1,14 +1,8 @@
 # surf-archiver
 
-The `surf-archiver` tool consists of two components: 
-1) a CLI tool
-2) a remote client which can execute CLI installed on a remote machine
-
-The CLI tool copies daily data from S3 supported storage, bundling it into a per 
-experiment per day tar archives. Once completed it emits a message via RabbitMQ. The 
-intended use case is for the CLI tool to installed on the Surf Data Archive and remotely 
-triggered daily.
-
+`surf-archiver-cli` copies daily data from S3 supported storage, bundling it into per
+experiment per day tar archives on the SURF Data Archive. It is installed on Snellius, where
+`export-ingester` submits it every day as an sbatch job.
 
 The tool copies data based on the S3 key. It is assumed that the keys have the following
 structure:
@@ -32,8 +26,6 @@ file:
 ```yaml
 bucket:             # S3 bucket data is pulled from
 target_dir:         # Target directory data is stored in       
-connction_url:      # RabbitMQ connection url
-exchange_name:      # RabbitMQ Exchange name
 log_file:           # log file path
 ```
 

@@ -39,7 +39,6 @@ flowchart LR
       end
     end
     TAPE[("SURF Data Archive (tape)<br/>/archive/mycostreams/<br/>images|videos/PLATE/YYYYMMDD.tar")]
-    MQ{{"RabbitMQ (? where hosted)"}}
   end
 
   DBX[("Dropbox<br/>dropbox:/DATA/PRINCE_VISU<br/>III_EEEYYMMB/stitch/*.tif<br/>III_EEEYYMMB/video/*.mp4")]
@@ -65,7 +64,6 @@ flowchart LR
   OS -- "pull day's tars" --> ARCH
   ARCH -- "nightly: 1 tar per plate-day" --> TAPE
   ARCH -- "tag archived=true" --> OS
-  ARCH -- "done msg" --> MQ --> SM
 
   OS -- "boto3" --> DL --> SCR
   SCR --> ST --> UP
@@ -163,5 +161,4 @@ Also needed: pixel ↔ ARETHA stage-coordinate calibration (from `tile_config.js
 ## Open items
 
 - Archiver host specs and network link speed (1 vs 10 GbE): ask AMOLF IT.
-- Where production RabbitMQ runs (`RABBITMQ_DSN` is set in the prod `.env`).
 - On-demand `STORAGE_PATH`: assumed the project space on `/projects`.
