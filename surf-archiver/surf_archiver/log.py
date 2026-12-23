@@ -61,30 +61,3 @@ def configure_logging(job_id: UUID, file: Path):
     root.setLevel(logging.DEBUG)
 
     logging.getLogger("surf_archiver").setLevel(logging.DEBUG)
-
-
-def configure_remote_logging():
-    if logging.getLogger().handlers:
-        return
-
-    pre_chain = _build_pre_chain()
-    _apply_structlog(pre_chain)
-
-    formatter = structlog.stdlib.ProcessorFormatter(
-        foreign_pre_chain=pre_chain,
-        processors=[
-            structlog.stdlib.ProcessorFormatter.remove_processors_meta,
-            structlog.processors.JSONRenderer(),
-        ],
-    )
-
-    handler = logging.StreamHandler()
-    handler.setFormatter(formatter)
-    handler.setLevel(logging.INFO)
-
-    root = logging.getLogger()
-    root.addHandler(handler)
-    root.setLevel(logging.DEBUG)
-
-    for name in ("surf_archiver", "arq"):
-        logging.getLogger(name).setLevel(logging.DEBUG)
