@@ -32,7 +32,6 @@ async def lifespan(_: FastAPI, *, state: State) -> AsyncIterator[AppState]:
         # Consumers
         await stack.enter_async_context(state.import_ingester.managed_consumer())
         await stack.enter_async_context(state.export_ingester.managed_consumer())
-        await stack.enter_async_context(state.subscriber)
 
         yield {"state": state}
 

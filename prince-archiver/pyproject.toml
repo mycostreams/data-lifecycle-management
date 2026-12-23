@@ -6,7 +6,6 @@ authors = ["Isaac Williams <isaac.andrew.williams@gmail.com>"]
 
 [tool.poetry.dependencies]
 python = "^3.12"
-aio-pika = "^9.4.1"
 aiofiles = "^23.2.1"
 alembic = "^1.13.1"
 arq = "^0.25.0"
@@ -32,7 +31,7 @@ mypy = "^1.8.0"
 pytest = "^8.0.0"
 pytest-asyncio = "^0.23.7"
 ruff = "^0.4.8"
-testcontainers = {extras = ["postgres", "rabbitmq"], version = "^4.8.1"}
+testcontainers = {extras = ["postgres"], version = "^4.8.1"}
 types-aiofiles = "^23.2.0.20240331"
 types-pyyaml = "^6.0.12.12"
 

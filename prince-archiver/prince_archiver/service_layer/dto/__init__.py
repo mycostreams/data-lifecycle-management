@@ -1,5 +1,5 @@
 from .common import CommonImagingEvent
-from .external import NewDataArchiveEntries, NewImagingEvent
+from .external import NewImagingEvent
 from .internal import (
     AddDataArchiveEntry,
     ArchivedImagingEvent,
@@ -15,7 +15,6 @@ __all__ = (
     "Schema",
     "CommonImagingEvent",
     "NewImagingEvent",
-    "NewDataArchiveEntries",
     "ImportImagingEvent",
     "ImportedImagingEvent",
     "ExportImagingEvent",
