@@ -113,7 +113,7 @@ services:
       - prince-archiver-e2e
 
   s3:
-    image: localstack/localstack:latest
+    image: localstack/localstack:4.14.0
     hostname: localhost.localstack.cloud
     ports:
       - 127.0.0.1:4567:4566
