@@ -55,7 +55,7 @@ jobs:
           cache: poetry
       - name: Install dependencies
         run: |
-          poetry env use ${{ matrix.python-version }}
+          python -m venv .venv  # poetry's virtualenv no longer creates 3.9 environments
           poetry install
       - name: Unit tests
         run: poetry run pytest tests/unit
